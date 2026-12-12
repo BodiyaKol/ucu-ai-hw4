@@ -1,0 +1,9 @@
+model: google/gemma-3-4b-it
+backend: unsloth
+strategy: zero_shot
+max_model_len: 2048
+max_tokens: 32
+batch_size: 128
+temperature: 0.0
+n: 1
+seed: 42

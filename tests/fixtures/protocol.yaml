@@ -1,0 +1,5 @@
+seed: 42
+val_size: 3
+stratify_by: skill
+data_dir: tests/fixtures
+split_path: tests/fixtures/val_ids.csv

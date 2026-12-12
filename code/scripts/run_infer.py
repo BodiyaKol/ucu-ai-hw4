@@ -10,39 +10,77 @@ from src.data import load_protocol, load_split, read_csv
 from src.eval import score
 from src.prompts import build_messages
 from src.submission import make_submission, validate_submission
+from src.tools import pot_pred
+from src.vote import majority_vote
 
 # heavy libraries (unsloth, vllm, torch, transformers) are imported inside the generate_*
 # functions so tests and other modules work without them
 
 
-def load_rows(split, data_dir, protocol_path):
-    if split == "val":
-        protocol = load_protocol(protocol_path)
-        protocol["data_dir"] = data_dir
-        return load_split(protocol)[1]
-    return read_csv(Path(data_dir) / "test.csv")
+def load_data(split, data_dir, protocol_path):
+    """(rows to predict, train part of the split for few-shot examples, protocol seed)."""
+    protocol = load_protocol(protocol_path)
+    protocol["data_dir"] = data_dir
+    train_df, val_df = load_split(protocol)
+    rows = val_df if split == "val" else read_csv(Path(data_dir) / "test.csv")
+    return rows, train_df, protocol["seed"]
+
+
+def make_conversations(rows, cfg, train_df, seed):
+    return [build_messages(r["statement"], cfg["strategy"], fewshot_pool=train_df,
+                           skill=r["skill"], problem_id=r["id"],
+                           k=cfg.get("fewshot_k", 3), seed=seed)
+            for r in rows.to_dict("records")]
+
+
+def predict(raw, strategy):
+    """(pred, code_ok); code_ok is None for non-program strategies."""
+    if strategy == "pot":
+        return pot_pred(raw)
+    return normalize(extract_answer(raw)), None
 
 
 def batched_generate(model, tok, prompts, batch_size, gen_kwargs, device, n=1):
-    """Generate for prompts sorted by length; returns first sequence per prompt in original order."""
-    import torch
-
+    """Generate for prompts sorted by length; returns n texts per prompt in original order."""
     order = sorted(range(len(prompts)), key=lambda i: len(prompts[i]))
     n_batches = (len(order) + batch_size - 1) // batch_size
-    raws = [""] * len(prompts)
+    raws = [[] for _ in prompts]
     start = time.time()
     for b in range(n_batches):
         idx = order[b * batch_size:(b + 1) * batch_size]
-        # the chat template already contains <bos>, so no extra special tokens
-        enc = tok([prompts[i] for i in idx], return_tensors="pt", padding=True,
-                  add_special_tokens=False).to(device)
-        with torch.inference_mode():
-            out = model.generate(**enc, **gen_kwargs)
-        texts = tok.batch_decode(out[:, enc["input_ids"].shape[1]:], skip_special_tokens=True)
-        for j, i in enumerate(idx):
-            raws[i] = texts[j * n]  # rows are grouped by prompt when n > 1
+        texts = generate_with_oom_retry(model, tok, [prompts[i] for i in idx], gen_kwargs, device, n)
+        for i, t in zip(idx, texts):
+            raws[i] = t
         print(f"batch {b + 1}/{n_batches}, elapsed {time.time() - start:.0f}s", flush=True)
     return raws, time.time() - start
+
+
+def generate_once(model, tok, batch, gen_kwargs, device, n):
+    import torch
+
+    # the chat template already contains <bos>, so no extra special tokens
+    enc = tok(batch, return_tensors="pt", padding=True, add_special_tokens=False).to(device)
+    with torch.inference_mode():
+        out = model.generate(**enc, **gen_kwargs)
+    texts = tok.batch_decode(out[:, enc["input_ids"].shape[1]:], skip_special_tokens=True)
+    return [texts[j * n:(j + 1) * n] for j in range(len(batch))]  # rows are grouped by prompt
+
+
+def generate_with_oom_retry(model, tok, batch, gen_kwargs, device, n):
+    """On CUDA OOM split the batch in half and retry recursively (down to size 1)."""
+    import torch
+
+    try:
+        return generate_once(model, tok, batch, gen_kwargs, device, n)
+    except torch.cuda.OutOfMemoryError:
+        if len(batch) == 1:
+            raise
+    # outside the except block, so the failed attempt's tensors can be freed
+    torch.cuda.empty_cache()
+    half = (len(batch) + 1) // 2
+    print(f"OOM: retry with batch {half}", flush=True)
+    return (generate_with_oom_retry(model, tok, batch[:half], gen_kwargs, device, n)
+            + generate_with_oom_retry(model, tok, batch[half:], gen_kwargs, device, n))
 
 
 def generate_unsloth(cfg, conversations):
@@ -108,7 +146,7 @@ def generate_vllm(cfg, conversations):
     start = time.time()
     outputs = llm.chat(conversations, params)
     elapsed = time.time() - start
-    return [o.outputs[0].text if o.outputs else "" for o in outputs], elapsed
+    return [[c.text for c in o.outputs] for o in outputs], elapsed
 
 
 def load_hf_model(name):
@@ -148,7 +186,17 @@ def generate_hf(cfg, conversations):
                             gen_kwargs, model.device)
 
 
-GENERATORS = {"unsloth": generate_unsloth, "vllm": generate_vllm, "hf": generate_hf}
+def generate_mock(cfg, conversations):
+    """Canned outputs without a model, for local pipeline checks."""
+    if cfg["strategy"] == "pot":
+        text = "```python\nprint(2+3)\n```"
+    else:
+        text = "Міркування...\nВідповідь: 5"
+    return [[text] * cfg.get("n", 1) for _ in conversations], 0.0
+
+
+GENERATORS = {"unsloth": generate_unsloth, "vllm": generate_vllm, "hf": generate_hf,
+              "mock": generate_mock}
 
 
 def finalize(out, exp_id, split, data_dir, out_dir, cfg=None, elapsed=None):
@@ -192,27 +240,35 @@ def main():
     parser.add_argument("--out-dir", default="outputs")
     parser.add_argument("--num-shards", type=int, default=1)
     parser.add_argument("--shard-id", type=int, default=0)
+    parser.add_argument("--backend", default=None, help="override config backend (e.g. mock)")
     args = parser.parse_args()
 
     cfg = load_protocol(args.config)
     exp_id = Path(args.config).stem
-    df = load_rows(args.split, args.data_dir, args.protocol)
+    df, train_df, seed = load_data(args.split, args.data_dir, args.protocol)
     if args.limit:
         df = df.head(args.limit)
     df = df.iloc[args.shard_id::args.num_shards]
 
-    backend = cfg.get("backend", "vllm")
+    backend = args.backend or cfg.get("backend", "vllm")
     if backend not in GENERATORS:
         raise ValueError(f"unknown backend {backend!r}, expected one of {sorted(GENERATORS)}")
-    conversations = [build_messages(s, cfg["strategy"]) for s in df["statement"]]
-    raws, elapsed = GENERATORS[backend](cfg, conversations)
+    conversations = make_conversations(df, cfg, train_df, seed)
+    samples, elapsed = GENERATORS[backend](cfg, conversations)
 
+    strategy = cfg["strategy"]
+    results = [[predict(r, strategy) for r in texts] for texts in samples]
+    raws = [texts[0] if texts else "" for texts in samples]
     out = pd.DataFrame({
         "id": df["id"].tolist(),
         "skill": df["skill"].tolist(),
         "raw": raws,
-        "pred": [normalize(extract_answer(r)) for r in raws],
+        "pred": [majority_vote([p for p, _ in res]) for res in results],
     })
+    if cfg.get("n", 1) > 1:
+        out["preds_all"] = ["|".join(p for p, _ in res) for res in results]
+    if strategy == "pot":
+        out["code_ok"] = [bool(res and res[0][1]) for res in results]  # for the first sample
     if args.split == "val":
         out["answer"] = df["answer"].tolist()
 
@@ -220,6 +276,8 @@ def main():
           f"shard={args.shard_id}/{args.num_shards}")
     print(f"empty_outputs={sum(not r.strip() for r in raws)}")
     print(f"no_answer_marker={sum('відповідь' not in r.lower() for r in raws)}")
+    if "code_ok" in out:
+        print(f"code_ok={int(out['code_ok'].sum())}/{len(out)}")
     print(f"elapsed_s={elapsed:.1f}")
     for r in raws[:2]:
         print("--- sample ---")

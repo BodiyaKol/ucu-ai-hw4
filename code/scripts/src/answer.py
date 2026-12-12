@@ -42,6 +42,11 @@ def extract_answer(text):
     return _compact(numbers[-1]) if numbers else None
 
 
+def find_numbers(text):
+    """All numbers in a text, cleaned and normalized (e.g. for parsing typical_errors)."""
+    return [normalize(_compact(n)) for n in NUMBER_RE.findall(_clean(text or ""))]
+
+
 def normalize(ans):
     if ans is None:
         return "0"

@@ -1,0 +1,9 @@
+# self-consistency: val on gpu0, test split in two shards across both GPUs
+gpu0:
+  - {config: m4_sc5_pot_mamay, split: val}
+  - {config: m4_sc5_pot_mamay, split: test, shard: "0/2"}
+gpu1:
+  - {config: m4_sc5_pot_mamay, split: test, shard: "1/2"}
+merge:
+  - {config: m4_sc5_pot_mamay, split: test}
+analyze: true

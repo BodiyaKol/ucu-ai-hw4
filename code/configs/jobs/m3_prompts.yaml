@@ -1,0 +1,11 @@
+# one queue per GPU, jobs inside a queue run sequentially
+gpu0:
+  - {config: m3_zero_shot_mamay, split: val}
+  - {config: m3_fewshot_cot_mamay, split: val}
+  - {config: m3_pot_mamay, split: val}
+gpu1:
+  - {config: m3_zero_shot_gemma, split: val}
+  - {config: m3_fewshot_cot_gemma, split: val}
+  - {config: m3_pot_gemma, split: val}
+merge: []
+analyze: true

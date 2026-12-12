@@ -2,8 +2,8 @@ model: google/gemma-3-4b-it
 backend: unsloth
 strategy: cot
 max_model_len: 2048
-max_tokens: 768
-batch_size: 32
+max_tokens: 512
+batch_size: 64
 temperature: 0.0
 n: 1
 gpu_memory_utilization: 0.90

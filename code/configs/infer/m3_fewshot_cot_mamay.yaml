@@ -1,0 +1,10 @@
+model: INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0
+backend: unsloth
+strategy: fewshot_cot
+max_model_len: 2048
+max_tokens: 512
+batch_size: 64
+temperature: 0.0
+n: 1
+seed: 42
+fewshot_k: 3

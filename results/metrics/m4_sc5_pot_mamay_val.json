@@ -1,0 +1,32 @@
+{
+  "exp_id": "m4_sc5_pot_mamay",
+  "accuracy": 0.3333333333333333,
+  "n": 3,
+  "per_skill": {
+    "F-REDUCE": {
+      "acc": 0.0,
+      "n": 1
+    },
+    "N-ADD": {
+      "acc": 0.0,
+      "n": 1
+    },
+    "D-MUL": {
+      "acc": 1.0,
+      "n": 1
+    }
+  },
+  "config": {
+    "model": "INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0",
+    "backend": "unsloth",
+    "strategy": "pot",
+    "max_model_len": 2048,
+    "max_tokens": 768,
+    "batch_size": 16,
+    "temperature": 0.7,
+    "n": 5,
+    "seed": 42,
+    "top_p": 0.95
+  },
+  "elapsed_s": 0.0
+}

@@ -1,0 +1,8 @@
+# first submission: m2 CoT MamayLM on test, split across both GPUs
+gpu0:
+  - {config: m2_cot_mamay, split: test, shard: "0/2"}
+gpu1:
+  - {config: m2_cot_mamay, split: test, shard: "1/2"}
+merge:
+  - {config: m2_cot_mamay, split: test}
+analyze: false
