@@ -7,7 +7,12 @@ from pathlib import Path
 
 MODE = "smoke"
 JOBS = {
-    "smoke": [("m2_cot_mamay", "val", 20)],
+    "smoke": [
+        ("smoke_eager", "val", 20),
+        ("smoke_eager_flex", "val", 20),
+        ("smoke_eager_triton", "val", 20),
+        ("smoke_hf", "val", 20),
+    ],
     "full": [
         ("m2_cot_mamay", "val", None),
         ("m2_cot_gemma", "val", None),
@@ -52,6 +57,7 @@ def run(cmd, report, cwd=None):
 
 
 def main():
+    os.environ["VLLM_USE_FLASHINFER_SAMPLER"] = "0"  # inherited by all subprocesses
     set_hf_token()
     data_dir = find_data_dir()
     print(f"MODE={MODE} data_dir={data_dir}")
@@ -78,6 +84,11 @@ def main():
                     msg = f"JOB FAILED: {cfg} {split} (exit {code})\n"
                     print(msg, flush=True)
                     report.write(msg)
+                elif MODE == "smoke":
+                    msg = f"FIRST WORKING CONFIG: {cfg}\n"
+                    print(msg, flush=True)
+                    report.write(msg)
+                    break
 
             for src_dir in (REPO / "outputs", REPO / "results" / "metrics"):
                 for path in src_dir.glob("*"):
