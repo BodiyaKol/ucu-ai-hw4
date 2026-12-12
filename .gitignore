@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- HW4 (Kaggle LLM homework) ---
+data/
+data/**/*.csv
+kaggle.json
+.env
+__pycache__/
+.ipynb_checkpoints/
+outputs/
+*.safetensors
+wandb/

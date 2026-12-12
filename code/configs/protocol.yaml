@@ -1,0 +1,5 @@
+seed: 42
+val_size: 300
+stratify_by: skill
+data_dir: data
+split_path: splits/val_ids.csv
