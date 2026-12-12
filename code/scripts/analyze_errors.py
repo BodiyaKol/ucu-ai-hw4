@@ -69,9 +69,10 @@ def main():
             "exp_id": exp_id,
             "accuracy": accuracy,
             "n": len(df),
-            "empty_rate": float((df["raw"].str.strip() == "").mean()),
-            "no_answer_rate": float((~df["raw"].str.lower().str.contains("відповідь")).mean()),
         }
+        if "raw" in df:  # ensemble outputs have no raw text
+            row["empty_rate"] = float((df["raw"].str.strip() == "").mean())
+            row["no_answer_rate"] = float((~df["raw"].str.lower().str.contains("відповідь")).mean())
         if "code_ok" in df:
             row["code_ok_rate"] = float((df["code_ok"] == "True").mean())
         summary.append(row)

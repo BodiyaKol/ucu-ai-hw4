@@ -62,7 +62,8 @@ def run(cmd, report, cwd=None):
 
 
 def copy_outputs():
-    """Copy small result files to /kaggle/working so partial results survive a timeout."""
+    """Copy small result files to /kaggle/working so partial results survive a timeout.
+    Only regular files with allowed suffixes; directories (e.g. unsloth_compiled_cache) never."""
     for src_dir in (REPO / "outputs", REPO / "results" / "metrics"):
         for path in src_dir.glob("*"):
             if path.is_file() and path.suffix in COPY_SUFFIXES:
@@ -138,10 +139,11 @@ def main():
 
     with open(REPORT, "w", encoding="utf-8") as report:
         run([sys.executable, "-m", "pip", "install", "-q", "unsloth"], report)
+        # cwd=/tmp: importing unsloth creates unsloth_compiled_cache/ in the cwd
         run([sys.executable, "-c",
              "import unsloth, torch, transformers; "
              "print('unsloth', unsloth.__version__, '| torch', torch.__version__, "
-             "'| transformers', transformers.__version__)"], report)
+             "'| transformers', transformers.__version__)"], report, cwd="/tmp")
         run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv"], report)
 
         subprocess.run(["git", "clone", "--depth", "1", REPO_URL, str(REPO)], check=True)
@@ -178,6 +180,7 @@ def main():
             copy_outputs()
         finally:
             shutil.rmtree(REPO, ignore_errors=True)
+            shutil.rmtree(WORK / "unsloth_compiled_cache", ignore_errors=True)
 
 
 if __name__ == "__main__":

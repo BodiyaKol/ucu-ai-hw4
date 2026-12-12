@@ -1,0 +1,136 @@
+{
+  "exp_id": "m2_cot_mamay",
+  "accuracy": 0.8366666666666667,
+  "n": 300,
+  "per_skill": {
+    "D-SUB": {
+      "acc": 0.5,
+      "n": 12
+    },
+    "N-LCM": {
+      "acc": 0.5,
+      "n": 8
+    },
+    "N-SUB-MULTI": {
+      "acc": 0.5,
+      "n": 12
+    },
+    "D-ADD": {
+      "acc": 0.5454545454545454,
+      "n": 11
+    },
+    "N-ADD-MULTI": {
+      "acc": 0.5833333333333334,
+      "n": 12
+    },
+    "U-MASS": {
+      "acc": 0.6363636363636364,
+      "n": 11
+    },
+    "F-REDUCE": {
+      "acc": 0.6363636363636364,
+      "n": 11
+    },
+    "N-ROUND": {
+      "acc": 0.6666666666666666,
+      "n": 12
+    },
+    "N-DIVTEST": {
+      "acc": 0.75,
+      "n": 12
+    },
+    "N-GCD": {
+      "acc": 0.8,
+      "n": 10
+    },
+    "F-MIXED": {
+      "acc": 0.8571428571428571,
+      "n": 7
+    },
+    "G-VOL": {
+      "acc": 0.875,
+      "n": 8
+    },
+    "EQ-MUL": {
+      "acc": 0.9090909090909091,
+      "n": 11
+    },
+    "D-MUL10": {
+      "acc": 0.9166666666666666,
+      "n": 12
+    },
+    "N-MUL-MULTI": {
+      "acc": 0.9166666666666666,
+      "n": 12
+    },
+    "MOTION": {
+      "acc": 0.9166666666666666,
+      "n": 12
+    },
+    "N-DIVREM": {
+      "acc": 1.0,
+      "n": 11
+    },
+    "N-DIV-MULTI": {
+      "acc": 1.0,
+      "n": 11
+    },
+    "G-PERIM": {
+      "acc": 1.0,
+      "n": 3
+    },
+    "G-AREA": {
+      "acc": 1.0,
+      "n": 3
+    },
+    "AVG": {
+      "acc": 1.0,
+      "n": 12
+    },
+    "EQ-ADD-SUB": {
+      "acc": 1.0,
+      "n": 12
+    },
+    "N-POWER": {
+      "acc": 1.0,
+      "n": 8
+    },
+    "N-ORDER": {
+      "acc": 1.0,
+      "n": 12
+    },
+    "P-PCT": {
+      "acc": 1.0,
+      "n": 11
+    },
+    "U-LEN": {
+      "acc": 1.0,
+      "n": 11
+    },
+    "U-TIME": {
+      "acc": 1.0,
+      "n": 10
+    },
+    "WORD-1": {
+      "acc": 1.0,
+      "n": 11
+    },
+    "WORD-2": {
+      "acc": 1.0,
+      "n": 12
+    }
+  },
+  "config": {
+    "model": "INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0",
+    "backend": "unsloth",
+    "strategy": "cot",
+    "max_model_len": 2048,
+    "max_tokens": 512,
+    "batch_size": 64,
+    "temperature": 0.0,
+    "n": 1,
+    "gpu_memory_utilization": 0.9,
+    "seed": 42
+  },
+  "elapsed_s": 705.0446934700012
+}

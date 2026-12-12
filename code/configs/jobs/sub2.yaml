@@ -1,0 +1,12 @@
+# PoT test predictions for both models (fast) + self-consistency on val for the better PoT model
+gpu0:
+  - {config: m3_pot_mamay, split: test, shard: "0/2"}
+  - {config: m3_pot_gemma, split: test, shard: "0/2"}
+  - {config: m4_sc5_pot_gemma, split: val}
+gpu1:
+  - {config: m3_pot_mamay, split: test, shard: "1/2"}
+  - {config: m3_pot_gemma, split: test, shard: "1/2"}
+merge:
+  - {config: m3_pot_mamay, split: test}
+  - {config: m3_pot_gemma, split: test}
+analyze: false

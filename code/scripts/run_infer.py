@@ -199,8 +199,9 @@ GENERATORS = {"unsloth": generate_unsloth, "vllm": generate_vllm, "hf": generate
               "mock": generate_mock}
 
 
-def finalize(out, exp_id, split, data_dir, out_dir, cfg=None, elapsed=None):
-    """Save the full predictions csv, then metrics (val) or a validated submission (test)."""
+def finalize(out, exp_id, split, data_dir, out_dir, cfg=None, elapsed=None, sample_path=None):
+    """Save the full predictions csv, then metrics (val) or a validated submission (test).
+    sample_path defaults to <data_dir>/sample_submission.csv."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     out.to_csv(out_dir / f"{exp_id}_{split}.csv", index=False)
@@ -223,7 +224,7 @@ def finalize(out, exp_id, split, data_dir, out_dir, cfg=None, elapsed=None):
         with open(metrics_dir / f"{exp_id}_val.json", "w", encoding="utf-8") as f:
             json.dump(metrics, f, ensure_ascii=False, indent=2)
     else:
-        sample = read_csv(Path(data_dir) / "sample_submission.csv")
+        sample = read_csv(sample_path or Path(data_dir) / "sample_submission.csv")
         sub = make_submission(out, sample)
         validate_submission(sub, sample)
         sub.to_csv(out_dir / f"submission_{exp_id}.csv", index=False)

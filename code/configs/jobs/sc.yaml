@@ -1,0 +1,8 @@
+# self-consistency (5 samples) PoT with the better PoT model on test
+gpu0:
+  - {config: m4_sc5_pot_gemma, split: test, shard: "0/2"}
+gpu1:
+  - {config: m4_sc5_pot_gemma, split: test, shard: "1/2"}
+merge:
+  - {config: m4_sc5_pot_gemma, split: test}
+analyze: false

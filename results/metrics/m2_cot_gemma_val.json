@@ -1,0 +1,136 @@
+{
+  "exp_id": "m2_cot_gemma",
+  "accuracy": 0.8866666666666667,
+  "n": 300,
+  "per_skill": {
+    "F-REDUCE": {
+      "acc": 0.2727272727272727,
+      "n": 11
+    },
+    "N-ROUND": {
+      "acc": 0.5833333333333334,
+      "n": 12
+    },
+    "N-LCM": {
+      "acc": 0.625,
+      "n": 8
+    },
+    "N-DIVREM": {
+      "acc": 0.7272727272727273,
+      "n": 11
+    },
+    "N-ADD-MULTI": {
+      "acc": 0.75,
+      "n": 12
+    },
+    "U-MASS": {
+      "acc": 0.8181818181818182,
+      "n": 11
+    },
+    "D-ADD": {
+      "acc": 0.8181818181818182,
+      "n": 11
+    },
+    "D-SUB": {
+      "acc": 0.8333333333333334,
+      "n": 12
+    },
+    "N-SUB-MULTI": {
+      "acc": 0.8333333333333334,
+      "n": 12
+    },
+    "N-GCD": {
+      "acc": 0.9,
+      "n": 10
+    },
+    "EQ-MUL": {
+      "acc": 0.9090909090909091,
+      "n": 11
+    },
+    "D-MUL10": {
+      "acc": 0.9166666666666666,
+      "n": 12
+    },
+    "AVG": {
+      "acc": 0.9166666666666666,
+      "n": 12
+    },
+    "F-MIXED": {
+      "acc": 1.0,
+      "n": 7
+    },
+    "G-AREA": {
+      "acc": 1.0,
+      "n": 3
+    },
+    "EQ-ADD-SUB": {
+      "acc": 1.0,
+      "n": 12
+    },
+    "N-DIVTEST": {
+      "acc": 1.0,
+      "n": 12
+    },
+    "N-DIV-MULTI": {
+      "acc": 1.0,
+      "n": 11
+    },
+    "G-VOL": {
+      "acc": 1.0,
+      "n": 8
+    },
+    "MOTION": {
+      "acc": 1.0,
+      "n": 12
+    },
+    "G-PERIM": {
+      "acc": 1.0,
+      "n": 3
+    },
+    "N-ORDER": {
+      "acc": 1.0,
+      "n": 12
+    },
+    "N-POWER": {
+      "acc": 1.0,
+      "n": 8
+    },
+    "N-MUL-MULTI": {
+      "acc": 1.0,
+      "n": 12
+    },
+    "P-PCT": {
+      "acc": 1.0,
+      "n": 11
+    },
+    "U-LEN": {
+      "acc": 1.0,
+      "n": 11
+    },
+    "U-TIME": {
+      "acc": 1.0,
+      "n": 10
+    },
+    "WORD-1": {
+      "acc": 1.0,
+      "n": 11
+    },
+    "WORD-2": {
+      "acc": 1.0,
+      "n": 12
+    }
+  },
+  "config": {
+    "model": "google/gemma-3-4b-it",
+    "backend": "unsloth",
+    "strategy": "cot",
+    "max_model_len": 2048,
+    "max_tokens": 512,
+    "batch_size": 64,
+    "temperature": 0.0,
+    "n": 1,
+    "gpu_memory_utilization": 0.9,
+    "seed": 42
+  },
+  "elapsed_s": 987.6765432357788
+}
