@@ -9,9 +9,12 @@ from src.data import load_protocol, read_csv
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="code/configs/protocol.yaml")
+    parser.add_argument("--data-dir", default=None, help="override cfg['data_dir']")
     args = parser.parse_args()
 
     cfg = load_protocol(args.config)
+    if args.data_dir:
+        cfg["data_dir"] = args.data_dir
     df = read_csv(Path(cfg["data_dir"]) / "train.csv")
     key = cfg["stratify_by"]
 

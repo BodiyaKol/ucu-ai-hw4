@@ -18,9 +18,12 @@ def answer_type(ans):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="code/configs/protocol.yaml")
+    parser.add_argument("--data-dir", default=None, help="override cfg['data_dir']")
     args = parser.parse_args()
 
     cfg = load_protocol(args.config)
+    if args.data_dir:
+        cfg["data_dir"] = args.data_dir  # also used by load_split()
     data_dir = Path(cfg["data_dir"])
     train = read_csv(data_dir / "train.csv")
     test = read_csv(data_dir / "test.csv")
