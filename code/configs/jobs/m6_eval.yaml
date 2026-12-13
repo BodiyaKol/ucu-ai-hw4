@@ -1,0 +1,5 @@
+gpu0:
+  - {config: m6_sft_cot_gemma, split: val}
+gpu1:
+  - {config: m6_sft_cot_mamay, split: val}
+analyze: false

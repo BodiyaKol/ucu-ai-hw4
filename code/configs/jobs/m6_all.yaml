@@ -18,5 +18,5 @@ phase2:
 analyze: true
 push_hf:
   adapter_dir: outputs/lora_gemma
-  repo_id: BodiyaKol/gemma-3-4b-it-ukr-math-lora
+  repo_id: Bodiya/gemma-3-4b-it-ukr-math-lora
   card: results/model_card.md

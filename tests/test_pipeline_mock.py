@@ -1,6 +1,7 @@
 import json
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -69,3 +70,35 @@ def test_unsloth_uses_adapter_path_when_configured():
         "model": "google/gemma-3-4b-it", "adapter_path": "outputs/lora_gemma",
     }) == "outputs/lora_gemma"
     assert run_infer.unsloth_model_source({"model": "base-model"}) == "base-model"
+
+
+@pytest.mark.parametrize("message", [
+    "CUDA out of memory",
+    "Unsloth: restoring base weights after a LoRA-folded generate() failed",
+])
+def test_generate_with_oom_retry_halves_batch_without_torch(message, monkeypatch):
+    attempts = []
+    empty_cache_calls = []
+    failed = False
+
+    def fake_generate_once(model, tokenizer, batch, gen_kwargs, device, n):
+        nonlocal failed
+        attempts.append(len(batch))
+        if len(batch) == 4 and not failed:
+            failed = True
+            raise RuntimeError(message)
+        return [[item] for item in batch]
+
+    fake_torch = SimpleNamespace(cuda=SimpleNamespace(
+        OutOfMemoryError=type("OutOfMemoryError", (RuntimeError,), {}),
+        empty_cache=lambda: empty_cache_calls.append(True),
+    ))
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    monkeypatch.setattr(run_infer, "generate_once", fake_generate_once)
+
+    output = run_infer.generate_with_oom_retry(
+        None, None, ["a", "b", "c", "d"], {}, "cuda", n=1)
+
+    assert attempts == [4, 2, 2]
+    assert empty_cache_calls == [True]
+    assert output == [["a"], ["b"], ["c"], ["d"]]

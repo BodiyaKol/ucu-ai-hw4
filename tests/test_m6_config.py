@@ -35,5 +35,7 @@ def test_m6_jobs_and_training_configs():
     assert gemma["r"] == 16 and gemma["lora_alpha"] == 16
     assert gemma["target_modules"] == ["q_proj", "k_proj", "v_proj", "o_proj",
                                        "gate_proj", "up_proj", "down_proj"]
-    assert infer_gemma["adapter_path"] == gemma["output_dir"]
-    assert infer_mamay["adapter_path"] == mamay["output_dir"]
+    assert infer_gemma["adapter_path"] == "BodiyaKol/gemma-3-4b-it-ukr-math-lora"
+    assert infer_mamay["adapter_path"] == "BodiyaKol/mamaylm-gemma-3-4b-ukr-math-lora"
+    assert infer_gemma["batch_size"] == 16
+    assert infer_mamay["batch_size"] == 16

@@ -4,7 +4,7 @@
 
 **Репозиторій:** https://github.com/BodiyaKol/ucu-ai-hw4  
 **Змагання:** https://www.kaggle.com/competitions/ukrainian-school-math-slm-hw4-ucu-ai-2026  
-**LoRA-модель:** https://huggingface.co/BodiyaKol/gemma-3-4b-it-ukr-math-lora
+**LoRA-модель:** https://huggingface.co/Bodiya/gemma-3-4b-it-ukr-math-lora
 
 ## 1. Задача та дані
 
@@ -30,7 +30,7 @@ Self-Consistency для PoT з `n=5`, `T=0.7` дала 0.8767 проти 0.8733 
 
 ## 6. Fine-Tuning (LoRA SFT дистиляція)
 
-Teacher — `Qwen/Qwen3-4B-Instruct-2507`, `n=4`, `T=0.7`, `enable_thinking=False`. Генерація обмежена лише 1226 train-прикладами; кожне рішення зберігається тільки тоді, коли витягнута відповідь збігається з gold, і для задачі залишається найкоротше правильне рішення. Validation рядки не використовуються ані для teacher data, ані для SFT. На `google/gemma-3-4b-it` і MamayLM застосовується LoRA `r=16`, `alpha=16`, усі цільові attention/MLP linear projections, два epochs, `lr=2e-4`, `seed=42`. Результати M6 доповнюються після завершення kernel: teacher solved share `<TEACHER_SOLVED_PCT>`, збережено `<TEACHER_KEPT_N>` рішень; Gemma validation `<VAL_FT_GEMMA>`, MamayLM `<VAL_FT_MAMAY>`. [Картка adapter-а](https://huggingface.co/BodiyaKol/gemma-3-4b-it-ukr-math-lora).
+Teacher — `Qwen/Qwen3-4B-Instruct-2507`, `n=4`, `T=0.7`, `enable_thinking=False`. Генерація обмежена лише 1226 train-прикладами; кожне рішення зберігається тільки тоді, коли витягнута відповідь збігається з gold, і для задачі залишається найкоротше правильне рішення. Validation рядки не використовуються ані для teacher data, ані для SFT. На `google/gemma-3-4b-it` і MamayLM застосовується LoRA `r=16`, `alpha=16`, усі цільові attention/MLP linear projections, два epochs, `lr=2e-4`, `seed=42`. Результати M6 доповнюються після завершення kernel: teacher solved share `<TEACHER_SOLVED_PCT>`, збережено `<TEACHER_KEPT_N>` рішень; Gemma validation `<VAL_FT_GEMMA>`, MamayLM `<VAL_FT_MAMAY>`. [Картка adapter-а](https://huggingface.co/Bodiya/gemma-3-4b-it-ukr-math-lora).
 
 ## 7. Аналіз помилок
 
@@ -60,7 +60,7 @@ Validation має лише 300 прикладів, тому результат �
 
 - Sumyk & Kosovan (2026), [Ukrainian School Math SLM — UCU AI 2026 HW4](https://www.kaggle.com/competitions/ukrainian-school-math-slm-hw4-ucu-ai-2026).
 - Моделі: [Gemma 3 4B IT](https://huggingface.co/google/gemma-3-4b-it), [MamayLM-Gemma-3-4B-IT-v1.0](https://huggingface.co/INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0), [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507).
-- Інструменти: [Unsloth](https://github.com/unslothai/unsloth), [vLLM](https://github.com/vllm-project/vllm), [наш LoRA adapter](https://huggingface.co/BodiyaKol/gemma-3-4b-it-ukr-math-lora).
+- Інструменти: [Unsloth](https://github.com/unslothai/unsloth), [vLLM](https://github.com/vllm-project/vllm), [наш LoRA adapter](https://huggingface.co/Bodiya/gemma-3-4b-it-ukr-math-lora).
 - Під час розробки використовувались AI coding assistants: Claude, Gemini та GitHub Copilot.
 
 ## Додаток (Appendix)

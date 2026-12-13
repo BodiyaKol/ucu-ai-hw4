@@ -1,3 +1,7 @@
+import os
+
+os.environ.setdefault("UNSLOTH_LORA_FOLD_GENERATE", "0")
+
 import argparse
 import json
 import time
@@ -69,18 +73,21 @@ def generate_once(model, tok, batch, gen_kwargs, device, n):
 
 
 def generate_with_oom_retry(model, tok, batch, gen_kwargs, device, n):
-    """On CUDA OOM split the batch in half and retry recursively (down to size 1)."""
+    """On CUDA OOM or LoRA-fold failure, halve the batch and retry recursively."""
     import torch
 
     try:
         return generate_once(model, tok, batch, gen_kwargs, device, n)
-    except torch.cuda.OutOfMemoryError:
-        if len(batch) == 1:
+    except (torch.cuda.OutOfMemoryError, RuntimeError) as exc:
+        retryable = isinstance(exc, torch.cuda.OutOfMemoryError) or any(
+            marker in str(exc).lower() for marker in ("out of memory", "lora-folded"))
+        if not retryable:
             raise
-    # outside the except block, so the failed attempt's tensors can be freed
-    torch.cuda.empty_cache()
+        torch.cuda.empty_cache()
+        if len(batch) <= 1:
+            raise
     half = (len(batch) + 1) // 2
-    print(f"OOM: retry with batch {half}", flush=True)
+    print(f"generation memory/fold failure: retry with batch {half}", flush=True)
     return (generate_with_oom_retry(model, tok, batch[:half], gen_kwargs, device, n)
             + generate_with_oom_retry(model, tok, batch[half:], gen_kwargs, device, n))
 
