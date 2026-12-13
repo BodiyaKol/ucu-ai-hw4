@@ -43,24 +43,15 @@ def run_code(code, timeout=5):
 
 
 def format_number(s):
-    """Round float noise like 0.30000000000000004 to 9 decimals; leave fractions and the rest as is."""
+    """Normalize a numeric string using the shared answer normalization rules."""
     if s is None:
         return None
-    s = s.strip()
-    if "/" in s:
-        return s
-    try:
-        value = float(s)
-    except ValueError:
-        return s
-    if ("." in s or "e" in s.lower()) and len(repr(value)) > 12:
-        return f"{round(value, 9):.9f}"
-    return s
+    return normalize(s)
 
 
 def pot_pred(raw):
     """(pred, code_ok): run the program; if it gives no number, fall back to 'Відповідь' parsing."""
-    value = format_number(run_code(extract_code(raw)))
+    value = run_code(extract_code(raw))
     if value is not None and PLAIN_NUMBER_RE.fullmatch(value.replace(",", ".").replace(" ", "")):
-        return normalize(value), True
+        return format_number(value), True
     return normalize(extract_answer(raw)), False

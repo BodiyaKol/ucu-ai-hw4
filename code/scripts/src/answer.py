@@ -1,5 +1,5 @@
 import re
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, localcontext
 from fractions import Fraction
 
 ANSWER_RE = re.compile(r"відповідь\s*:?", re.IGNORECASE)
@@ -64,6 +64,10 @@ def normalize(ans):
         return "0"
     if not d.is_finite():
         return "0"
+    if d.as_tuple().exponent < -6:
+        with localcontext() as context:
+            context.prec = max(context.prec, len(d.as_tuple().digits), d.adjusted() + 7)
+            d = d.quantize(Decimal("0.000001"))
     if d == d.to_integral_value():
         return str(int(d))
     return format(d.normalize(), "f")
