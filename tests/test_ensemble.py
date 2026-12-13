@@ -1,6 +1,6 @@
 import pandas as pd
 
-from ensemble import ensemble_predictions
+from ensemble import ensemble_predictions, save_val_analysis_csv
 
 
 def frame(preds, ids=("a", "b", "c")):
@@ -26,3 +26,11 @@ def test_missing_id_is_ignored():
     out = ensemble_predictions([frame(["0", "2", "3"]), frame(["8", "9"], ids=["a", "b"])])
     assert out["pred"].tolist() == ["8", "2", "3"]  # "0" failure ignored; c only in first
     assert out["id"].tolist() == ["a", "b", "c"]
+
+
+def test_save_val_analysis_csv_is_compact(tmp_path):
+    out = frame(["3"], ids=["a"]).assign(answer=["3"], raw=["private model text"])
+    save_val_analysis_csv(out, "ens_demo", tmp_path)
+    saved = pd.read_csv(tmp_path / "ens_demo_val.csv", dtype=str)
+    assert saved.columns.tolist() == ["id", "skill", "pred", "answer"]
+    assert saved.iloc[0].tolist() == ["a", "s", "3", "3"]

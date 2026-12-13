@@ -36,6 +36,13 @@ def find_test_csv(exp, dirs):
     return None
 
 
+def save_val_analysis_csv(frame, exp_id, out_dir="outputs"):
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    columns = ["id", "skill", "pred", "answer"]
+    frame[columns].to_csv(out_dir / f"{exp_id}_val.csv", index=False)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--exps", nargs="+", required=True, help="exp_ids, best val first")
@@ -57,6 +64,7 @@ def main():
         out = ensemble_predictions(frames)
         print(f"{exp_id:24s} val_acc={score(out)[0]:.4f}  <- ensemble")
         finalize(out, exp_id, "val", args.data_dir, args.out_dir, cfg)
+        save_val_analysis_csv(out, exp_id)
 
     if args.test_dir:
         paths = {e: find_test_csv(e, args.test_dir) for e in args.exps}
