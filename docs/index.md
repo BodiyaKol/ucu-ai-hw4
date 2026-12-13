@@ -30,7 +30,7 @@ Self-Consistency для PoT з `n=5`, `T=0.7` дала 0.8767 проти 0.8733 
 
 ## 6. Fine-Tuning (LoRA SFT дистиляція)
 
-Teacher — `Qwen/Qwen3-4B-Instruct-2507`, `n=4`, `T=0.7`, `enable_thinking=False`. Генерація обмежена лише 1226 train-прикладами; кожне рішення зберігається тільки тоді, коли витягнута відповідь збігається з gold, і для задачі залишається найкоротше правильне рішення. Validation рядки не використовуються ані для teacher data, ані для SFT. На `google/gemma-3-4b-it` і MamayLM застосовується LoRA `r=16`, `alpha=16`, усі цільові attention/MLP linear projections, два epochs, `lr=2e-4`, `seed=42`. Результати M6 доповнюються після завершення kernel: teacher solved share `<TEACHER_SOLVED_PCT>`, збережено `<TEACHER_KEPT_N>` рішень; Gemma validation `<VAL_FT_GEMMA>`, MamayLM `<VAL_FT_MAMAY>`. [Картка adapter-а](https://huggingface.co/Bodiya/gemma-3-4b-it-ukr-math-lora).
+Teacher — `Qwen/Qwen3-4B-Instruct-2507`, `n=4`, `T=0.7`, `enable_thinking=False`. Генерація обмежена лише 1226 train-прикладами; кожне рішення зберігається тільки тоді, коли витягнута відповідь збігається з gold, і для задачі залишається найкоротше правильне рішення. Validation рядки не використовуються ані для teacher data, ані для SFT. На `google/gemma-3-4b-it` і MamayLM застосовується LoRA `r=16`, `alpha=16`, усі цільові attention/MLP linear projections, два epochs, `lr=2e-4`, `seed=42`. Результати M6 доповнюються після завершення kernel: teacher solved share `99.4%`, збережено `1219` рішень; Gemma validation `0.9667`, MamayLM `0.9767`. [Картка adapter-а](https://huggingface.co/Bodiya/gemma-3-4b-it-ukr-math-lora).
 
 ## 7. Аналіз помилок
 
@@ -80,8 +80,8 @@ Validation має лише 300 прикладів, тому результат �
 | `m4_sc5_pot_gemma` | Gemma / PoT SC, `n=5` | 0.8767 | — | — |
 | `ens_pot2_cot` | 3-system majority vote | 0.9033 | 0.88576 | 0.88728 |
 | `ens_pot2_cot_fix2` | Majority vote + float fix | 0.9233 | 0.91198 | 0.91135 |
-| `m6_sft_cot_gemma` | Gemma / LoRA SFT | <VAL_FT_GEMMA> | — | — |
-| `m6_sft_cot_mamay` | MamayLM / LoRA SFT | <VAL_FT_MAMAY> | — | — |
+| `m6_sft_cot_gemma` | Gemma / LoRA SFT | 0.9667 | — | — |
+| `m6_sft_cot_mamay` | MamayLM / LoRA SFT | 0.9767 | — | — |
 
 ### Per-skill accuracy: `ens_pot2_cot_fix2`
 

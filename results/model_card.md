@@ -22,7 +22,7 @@ Google Gemma 3 4B IT (`google/gemma-3-4b-it`).
 
 Filtered synthetic solutions generated for the training portion of the UCU AI HW4 split. A teacher solution is retained only when its extracted answer matches the training answer. Validation rows are excluded from teacher generation and SFT.
 
-Teacher solved share: <TEACHER_SOLVED_PCT>; kept training examples: <TEACHER_KEPT_N>.
+Teacher solved share: 99.4%; kept training examples: 1219.
 
 ## Training setup
 
@@ -31,8 +31,8 @@ Unsloth LoRA SFT, rank 16, alpha 16, dropout 0, all selected attention and MLP l
 ## Evaluation
 
 - Validation accuracy before fine-tuning (Gemma CoT): 0.8867
-- Gemma validation accuracy after fine-tuning: <VAL_FT_GEMMA>
-- MamayLM validation accuracy after fine-tuning: <VAL_FT_MAMAY>
+- Gemma validation accuracy after fine-tuning: 0.9667
+- MamayLM validation accuracy after fine-tuning: 0.9767
 
 ## Usage
 
