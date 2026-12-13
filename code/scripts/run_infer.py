@@ -26,7 +26,9 @@ def load_data(split, data_dir, protocol_path):
     return rows, train_df, protocol["seed"]
 
 
-def make_conversations(rows, cfg, train_df, seed):
+def make_conversations(rows, cfg, train_df: pd.DataFrame | None = None, seed=42):
+    if cfg["strategy"] == "fewshot_cot" and train_df is None:
+        raise ValueError("strategy 'fewshot_cot' needs train_df")
     return [build_messages(r["statement"], cfg["strategy"], fewshot_pool=train_df,
                            skill=r["skill"], problem_id=r["id"],
                            k=cfg.get("fewshot_k", 3), seed=seed)

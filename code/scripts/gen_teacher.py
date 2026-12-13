@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from run_infer import generate_unsloth, make_conversations
+from run_infer import generate_mock, generate_unsloth, make_conversations
 from src.answer import extract_answer, normalize
 from src.data import load_protocol, load_split
 from src.prompts import build_messages
@@ -73,14 +73,18 @@ def main():
     parser.add_argument("--protocol", default="code/configs/protocol.yaml")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--shard", type=parse_shard, default=None)
+    parser.add_argument("--backend", choices=("unsloth", "mock"), default=None)
     args = parser.parse_args()
 
     config = load_protocol(args.config)
     limit = args.limit if args.limit is not None else config.get("limit")
     rows = load_teacher_rows(args.data_dir, args.protocol, limit, args.shard)
-    conversations = make_conversations(rows, "cot", seed=config.get("seed", 42))
+    conversations = make_conversations(
+        rows, {"strategy": "cot"}, train_df=None, seed=config.get("seed", 42))
     generation_config = {**config, "model": config["teacher_model"]}
-    generations, _ = generate_unsloth(generation_config, conversations)
+    backend = args.backend or config.get("backend", "unsloth")
+    generator = {"unsloth": generate_unsloth, "mock": generate_mock}[backend]
+    generations, _ = generator(generation_config, conversations)
     records = select_teacher_records(rows, generations)
 
     output = Path("outputs")

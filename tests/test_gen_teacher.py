@@ -1,9 +1,14 @@
 import json
+import sys
 from pathlib import Path
 
 import pandas as pd
+import pytest
+import yaml
 
+import gen_teacher
 from gen_teacher import load_teacher_rows, select_teacher_records, write_jsonl
+from run_infer import make_conversations
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,6 +53,13 @@ def test_answerless_generation_is_not_a_zero_answer():
     assert select_teacher_records(rows, [["Немає фінальної відповіді"]]) == []
 
 
+def test_make_conversations_only_requires_train_df_for_fewshot():
+    rows = pd.DataFrame([{"id": "x", "skill": "s", "statement": "1 + 1"}])
+    assert make_conversations(rows, {"strategy": "cot"})[0][0]["role"] == "user"
+    with pytest.raises(ValueError, match="fewshot_cot"):
+        make_conversations(rows, {"strategy": "fewshot_cot"})
+
+
 def test_teacher_jsonl_schema_and_shard_merge(tmp_path):
     from importlib.util import module_from_spec, spec_from_file_location
 
@@ -75,3 +87,34 @@ def test_teacher_jsonl_schema_and_shard_merge(tmp_path):
     assert loaded == records
     assert list(loaded[0]) == ["id", "skill", "messages"]
     assert [message["role"] for message in loaded[0]["messages"]] == ["user", "assistant"]
+
+
+def test_gen_teacher_cli_mock_end_to_end(tmp_path, monkeypatch, capsys):
+    config_path = tmp_path / "teacher.yaml"
+    config_path.write_text(yaml.safe_dump({
+        "teacher_model": "mock-teacher", "backend": "mock", "strategy": "cot",
+        "n": 1, "temperature": 0.0, "max_tokens": 32, "batch_size": 2,
+        "limit": 4, "seed": 42,
+    }), encoding="utf-8")
+    protocol_path = tmp_path / "protocol.yaml"
+    protocol_path.write_text(yaml.safe_dump({
+        "seed": 42,
+        "data_dir": str(FIXTURES),
+        "split_path": str(FIXTURES / "val_ids.csv"),
+    }), encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", [
+        "gen_teacher.py", "--config", str(config_path), "--data-dir", str(FIXTURES),
+        "--protocol", str(protocol_path), "--backend", "mock",
+    ])
+    monkeypatch.setattr(gen_teacher, "generate_mock", lambda cfg, conversations: (
+        [["Відповідь: 42"] for _ in conversations], 0.0))
+
+    gen_teacher.main()
+
+    output = tmp_path / "outputs" / "teacher_cot.jsonl"
+    records = [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
+    assert len(records) == 1
+    assert records[0]["id"] == "a01"
+    assert [message["role"] for message in records[0]["messages"]] == ["user", "assistant"]
+    assert "problems=4 solved=1/4" in capsys.readouterr().out
