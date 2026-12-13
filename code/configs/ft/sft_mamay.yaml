@@ -1,0 +1,16 @@
+base_model: INSAIT-Institute/MamayLM-Gemma-3-4B-IT-v1.0
+data_path: outputs/teacher_cot.jsonl
+output_dir: outputs/lora_mamay
+r: 16
+lora_alpha: 16
+lora_dropout: 0
+target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+epochs: 2
+lr: 0.0002
+batch_size: 4
+grad_accum: 4
+max_seq_len: 1024
+warmup_ratio: 0.05
+lr_scheduler_type: linear
+max_steps: -1
+seed: 42

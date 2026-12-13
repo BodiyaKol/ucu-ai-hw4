@@ -83,14 +83,19 @@ def generate_with_oom_retry(model, tok, batch, gen_kwargs, device, n):
             + generate_with_oom_retry(model, tok, batch[half:], gen_kwargs, device, n))
 
 
+def unsloth_model_source(cfg):
+    return cfg.get("adapter_path") or cfg.get("model", cfg.get("teacher_model"))
+
+
 def generate_unsloth(cfg, conversations):
     from unsloth import FastModel  # must be imported before transformers
     import torch
 
-    torch.manual_seed(cfg["seed"])
+    torch.manual_seed(cfg.get("seed", 42))
+    model_name = unsloth_model_source(cfg)
     model, tokenizer = FastModel.from_pretrained(
-        model_name=cfg["model"],
-        max_seq_length=cfg["max_model_len"],
+        model_name=model_name,
+        max_seq_length=cfg.get("max_model_len", cfg.get("max_seq_len", 2048)),
         load_in_4bit=False,
         dtype=None,
         full_finetuning=False,
@@ -102,6 +107,9 @@ def generate_unsloth(cfg, conversations):
         tok.pad_token = tok.eos_token
 
     def to_prompt(messages):
+        if cfg.get("enable_thinking") is False:
+            return tokenizer.apply_chat_template(
+                messages, tokenize=False, add_generation_prompt=True, enable_thinking=False)
         mm = [{"role": m["role"], "content": [{"type": "text", "text": m["content"]}]}
               for m in messages]  # Gemma 3 processor format
         try:

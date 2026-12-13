@@ -1,0 +1,22 @@
+phase1:
+  gpu0:
+    - {script: gen_teacher.py, config: teacher_qwen3, shard: "0/2"}
+  gpu1:
+    - {script: gen_teacher.py, config: teacher_qwen3, shard: "1/2"}
+merge_jsonl:
+  shards:
+    - outputs/teacher_cot_shard0of2.jsonl
+    - outputs/teacher_cot_shard1of2.jsonl
+  output: outputs/teacher_cot.jsonl
+phase2:
+  gpu0:
+    - {script: train_sft.py, config: sft_gemma}
+    - {script: run_infer.py, config: m6_sft_cot_gemma, split: val}
+  gpu1:
+    - {script: train_sft.py, config: sft_mamay}
+    - {script: run_infer.py, config: m6_sft_cot_mamay, split: val}
+analyze: true
+push_hf:
+  adapter_dir: outputs/lora_gemma
+  repo_id: BodiyaKol/gemma-3-4b-it-ukr-math-lora
+  card: results/model_card.md

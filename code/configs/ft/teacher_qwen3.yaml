@@ -1,0 +1,12 @@
+teacher_model: Qwen/Qwen3-4B-Instruct-2507
+backend: unsloth
+strategy: cot
+n: 4
+temperature: 0.7
+top_p: 0.95
+max_tokens: 512
+max_model_len: 2048
+batch_size: 16
+limit: null
+seed: 42
+enable_thinking: false

@@ -30,8 +30,9 @@ def main():
 
     meta = json.loads((SOURCE / "kernel-metadata.json").read_text(encoding="utf-8"))
     owner = meta["id"].split("/")[0]
-    meta["id"] = f"{owner}/ucu-hw4-{args.name}"
-    meta["title"] = f"ucu-hw4-{args.name}"
+    kernel_slug = args.name.replace("_", "-")
+    meta["id"] = f"{owner}/ucu-hw4-{kernel_slug}"
+    meta["title"] = f"ucu-hw4-{kernel_slug}"
 
     out = Path("kaggle") / args.name
     out.mkdir(parents=True, exist_ok=True)

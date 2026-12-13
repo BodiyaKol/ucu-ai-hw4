@@ -62,3 +62,10 @@ def test_mock_fewshot_test_submission(tmp_path, monkeypatch):
     sub = read_csv(tmp_path / "outputs" / "submission_mock_fs.csv")
     assert sub["id"].tolist() == ["t01", "t02", "t03", "t04"]
     assert set(sub["answer"]) == {"5"}
+
+
+def test_unsloth_uses_adapter_path_when_configured():
+    assert run_infer.unsloth_model_source({
+        "model": "google/gemma-3-4b-it", "adapter_path": "outputs/lora_gemma",
+    }) == "outputs/lora_gemma"
+    assert run_infer.unsloth_model_source({"model": "base-model"}) == "base-model"
