@@ -105,6 +105,13 @@ def job_cmd(job, data_dir):
     return cmd
 
 
+def ensemble_cmd(config, data_dir):
+    cmd = [sys.executable, "code/scripts/ensemble.py", "--name", config["name"],
+           "--exps", *config["exps"], "--test-dir", *config.get("test_dirs", ["outputs"]),
+           "--data-dir", str(data_dir), "--out-dir", config.get("out_dir", "outputs")]
+    return cmd
+
+
 def merge_jsonl(shards, output):
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -242,6 +249,10 @@ def main():
                         msg = f"MERGE SKIPPED (shards missing): {merge}\n"
                         print(msg, flush=True)
                         report.write(msg)
+
+            if jobs.get("ensemble"):
+                if run(ensemble_cmd(jobs["ensemble"], data_dir), report, cwd=REPO) != 0:
+                    raise SystemExit("ensemble generation failed")
 
             if jobs.get("analyze"):
                 if run([sys.executable, "code/scripts/analyze_errors.py", "--preds-dir", "outputs",

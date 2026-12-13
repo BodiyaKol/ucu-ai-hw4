@@ -1,0 +1,12 @@
+gpu0:
+  - {config: m6_sft_cot_mamay, split: test}
+gpu1:
+  - {config: m6_sft_cot_gemma, split: test}
+  - {config: m3_pot_mamay, split: test}
+merge: []
+analyze: false
+ensemble:
+  name: ft2_pot
+  exps: [m6_sft_cot_mamay, m6_sft_cot_gemma, m3_pot_mamay]
+  test_dirs: [outputs]
+  out_dir: outputs
