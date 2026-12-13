@@ -4,7 +4,7 @@
 
 **Репозиторій:** https://github.com/BodiyaKol/ucu-ai-hw4  
 **Змагання:** https://www.kaggle.com/competitions/ukrainian-school-math-slm-hw4-ucu-ai-2026  
-**LoRA-модель:** https://huggingface.co/Bodiya/gemma-3-4b-it-ukr-math-lora
+**LoRA-моделі:** https://huggingface.co/Bodiya/gemma-3-4b-it-ukr-math-lora та https://huggingface.co/Bodiya/mamaylm-gemma-3-4b-ukr-math-lora
 
 ## 1. Задача та дані
 
