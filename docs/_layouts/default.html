@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ page.title | default: site.title | escape }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Arsenal:ital,wght@0,400;0,700;1,400;1,700&family=Manrope:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" />
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-content">
+      <a class="brand" href="{{ '/' | relative_url }}">
+        <span class="brand-mark" aria-hidden="true">UCU</span>
+        <span>AI Homework</span>
+      </a>
+      <nav class="site-nav">
+        <a href="#report">Report</a>
+        <a id="repo-link" href="https://github.com/BodiyaKol/ucu-ai-hw4" target="_blank" rel="noopener">Repository</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow" id="meta-course">Ukrainian Catholic University</p>
+        <h1 id="meta-title">{{ page.title | default: site.title | escape }}</h1>
+        <dl class="meta" id="meta-list">
+          <div class="meta-item">
+            <dt>Course</dt>
+            <dd>AI 2026 · HW4</dd>
+          </div>
+          <div class="meta-item meta-push">
+            <dt>Last push</dt>
+            <dd id="last-push">loading…</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" id="report">
+      <div class="container report-layout">
+        <aside class="toc" id="toc" aria-label="Contents" hidden>
+          <p class="toc-title">Contents</p>
+          <ol id="toc-list"></ol>
+        </aside>
+        <article class="report" id="report-body">
+          {{ content }}
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <span>Ukrainian Catholic University · Faculty of Applied Sciences</span>
+      <span class="footer-note">UCU AI 2026 HW4</span>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="{{ '/assets/js/app.js' | relative_url }}"></script>
+</body>
+</html>

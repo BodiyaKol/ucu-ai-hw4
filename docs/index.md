@@ -1,3 +1,8 @@
+---
+layout: default
+title: Ukrainian School Math SLM (UCU AI 2026 HW4)
+---
+
 # Ukrainian School Math SLM (UCU AI 2026 HW4)
 
 ## Title & Links
