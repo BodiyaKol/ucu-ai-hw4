@@ -12,7 +12,7 @@ tags:
 
 # Model description
 
-LoRA fine-tune for solving Ukrainian grade-school mathematics problems with concise chain-of-thought reasoning and a normalized final numeric answer.
+LoRA adapter for Ukrainian elementary-school math problems. It is trained to provide short reasoning followed by a normalized numeric answer.
 
 ## Base model
 
@@ -20,7 +20,7 @@ Google Gemma 3 4B IT (`google/gemma-3-4b-it`).
 
 ## Training data
 
-Filtered synthetic solutions generated for the training portion of the UCU AI HW4 split. A teacher solution is retained only when its extracted answer matches the training answer. Validation rows are excluded from teacher generation and SFT.
+Training data contains synthetic solutions generated from the train portion of the UCU AI HW4 split. We kept a solution only when its extracted answer matched the gold answer, then selected the shortest correct solution for each problem. Validation rows were excluded from teacher generation and SFT.
 
 Teacher solved share: 99.4%; kept training examples: 1219.
 
@@ -50,7 +50,7 @@ FastModel.for_inference(model)
 
 ## Limitations
 
-This adapter is intended for Ukrainian elementary-school arithmetic. It may produce incorrect reasoning or answers, especially for ambiguous or out-of-domain problems. Validate generated answers before relying on them.
+This adapter targets Ukrainian elementary-school arithmetic. It can produce incorrect reasoning or answers, particularly on ambiguous or out-of-domain problems. Check generated answers before using them.
 
 ## Competition citation
 
